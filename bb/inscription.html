@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inscription | Petit Bitinda</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: "#15803D",
+            "brand-dark": "#166534",
+            "brand-light": "#F0FDF4"
+          }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="min-h-screen bg-gray-50 text-gray-900">
+
+  <!-- EN-TÊTE -->
+  <header class="border-b border-gray-100 bg-white">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-xl font-bold text-white">
+          P
+        </div>
+
+        <span class="text-xl font-bold">
+          Petit <span class="text-brand">Bitinda</span>
+        </span>
+      </a>
+
+      <a href="connextion.html"
+         class="text-sm font-medium text-gray-600 hover:text-brand">
+        Déjà inscrit ? <span class="font-semibold text-brand">Connexion</span>
+      </a>
+
+    </nav>
+  </header>
+
+  <!-- CONTENU -->
+  <main class="px-4 py-10 sm:px-6">
+    <div class="mx-auto grid max-w-5xl overflow-hidden rounded-3xl bg-white shadow-sm md:grid-cols-2">
+
+      <!-- PRÉSENTATION -->
+      <section class="hidden flex-col justify-between bg-brand p-10 text-white md:flex">
+
+        <div>
+          <span class="rounded-full bg-white/15 px-4 py-2 text-sm">
+            Bienvenue chez nous
+          </span>
+
+          <h1 class="mt-8 text-4xl font-bold leading-tight">
+            Votre temps est précieux.
+            <br />
+            Confiez-nous vos courses.
+          </h1>
+
+          <p class="mt-5 leading-7 text-green-50">
+            Créez votre compte Petit Bitinda pour accéder à nos services
+            de coursiers et simplifier votre quotidien.
+          </p>
+        </div>
+
+        <div class="mt-12 rounded-2xl bg-white/10 p-6">
+          <div class="text-4xl">🛵</div>
+
+          <h2 class="mt-4 text-xl font-semibold">
+            Vous demandez, nous agissons.
+          </h2>
+
+          <p class="mt-2 text-sm leading-6 text-green-50">
+            Des courses et des commissions confiées à nos coursiers,
+            selon vos besoins.
+          </p>
+        </div>
+
+        <p class="mt-8 text-sm text-green-100">
+          Petit Bitinda — Votre temps, notre priorité.
+        </p>
+
+      </section>
+
+      <!-- FORMULAIRE D'INSCRIPTION -->
+      <section class="p-6 sm:p-10">
+
+        <div class="mb-8">
+          <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-2xl">
+            👤
+          </div>
+
+          <h2 class="text-3xl font-bold">
+            Créer un compte
+          </h2>
+
+          <p class="mt-3 text-sm leading-6 text-gray-500">
+            Renseignez vos informations personnelles pour vous inscrire.
+          </p>
+        </div>
+
+        <form id="registerForm" class="space-y-5">
+
+          <!-- NOM ET PRÉNOM -->
+          <div class="grid gap-5 sm:grid-cols-2">
+
+            <div>
+              <label for="nom" class="mb-2 block text-sm font-semibold">
+                Nom
+              </label>
+
+              <input
+                id="nom"
+                name="nom"
+                type="text"
+                autocomplete="family-name"
+                placeholder="Votre nom"
+                required
+                class="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none focus:border-brand focus:ring-2 focus:ring-green-100"
+              />
+            </div>
+
+            <div>
+              <label for="prenom" class="mb-2 block text-sm font-semibold">
+                Prénom
+              </label>
+
+              <input
+                id="prenom"
+                name="prenom"
+                type="text"
+                autocomplete="given-name"
+                placeholder="Votre prénom"
+                required
+                class="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none focus:border-brand focus:ring-2 focus:ring-green-100"
+              />
+            </div>
+
+          </div>
+
+          <!-- TÉLÉPHONE -->
+          <div>
+            <label for="telephone" class="mb-2 block text-sm font-semibold">
+              Numéro de téléphone
+            </label>
+
+            <input
+              id="telephone"
+              name="telephone"
+              type="tel"
+              autocomplete="tel"
+              placeholder="Ex. : +243 8XX XXX XXX"
+              required
+              class="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none focus:border-brand focus:ring-2 focus:ring-green-100"
+            />
+
+            <p class="mt-2 text-xs text-gray-500">
+              Utilisé pour vous contacter au sujet de vos courses.
+            </p>
+          </div>
+
+          <!-- ADRESSE DU DOMICILE -->
+          <div>
+            <label for="adresse" class="mb-2 block text-sm font-semibold">
+              Adresse du domicile
+            </label>
+
+            <textarea
+              id="adresse"
+              name="adresse"
+              autocomplete="street-address"
+              rows="2"
+              placeholder="Commune, quartier, avenue, numéro de parcelle..."
+              required
+              class="w-full resize-y rounded-xl border border-gray-200 px-4 py-3.5 outline-none focus:border-brand focus:ring-2 focus:ring-green-100"
+            ></textarea>
+          </div>
+
+          <!-- EMAIL -->
+          <div>
+            <label for="email" class="mb-2 block text-sm font-semibold">
+              Adresse e-mail
+            </label>
+
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="exemple@email.com"
+              required
+              class="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none focus:border-brand focus:ring-2 focus:ring-green-100"
+            />
+          </div>
+
+          <!-- MOT DE PASSE -->
+          <div>
+            <label for="password" class="mb-2 block text-sm font-semibold">
+              Mot de passe
+            </label>
+
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              placeholder="8 caractères minimum"
+              required
+              class="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none focus:border-brand focus:ring-2 focus:ring-green-100"
+            />
+          </div>
+
+          <!-- CONFIRMATION MOT DE PASSE -->
+          <div>
+            <label for="confirmPassword" class="mb-2 block text-sm font-semibold">
+              Confirmer le mot de passe
+            </label>
+
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              placeholder="Saisissez à nouveau le mot de passe"
+              required
+              class="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none focus:border-brand focus:ring-2 focus:ring-green-100"
+            />
+
+            <p id="passwordMessage" class="mt-2 hidden text-sm"></p>
+          </div>
+
+          <!-- CONDITIONS -->
+          <div class="flex items-start gap-3">
+            <input
+              id="conditions"
+              name="conditions"
+              type="checkbox"
+              required
+              class="mt-1 h-4 w-4 accent-green-700"
+            />
+
+            <label for="conditions" class="text-sm leading-6 text-gray-600">
+              J'accepte les conditions d'utilisation et la politique
+              de confidentialité de Petit Bitinda.
+            </label>
+          </div>
+
+          <!-- ERREUR -->
+          <p id="formMessage" role="alert" class="hidden text-sm text-red-600"></p>
+
+          <!-- BOUTON -->
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-brand px-5 py-4 font-semibold text-white transition hover:bg-brand-dark"
+          >
+            Créer mon compte
+          </button>
+
+        </form>
+
+        <p class="mt-7 text-center text-sm text-gray-500">
+          Vous avez déjà un compte ?
+          <a href="connextion.html" class="font-semibold text-brand hover:underline">
+            Se connecter
+          </a>
+        </p>
+
+        <div class="mt-6 border-t border-gray-100 pt-5 text-center">
+          <a href="index.html" class="text-sm text-gray-500 hover:text-brand">
+            ← Retour à l'accueil
+          </a>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- VÉRIFICATION DES MOTS DE PASSE -->
+  <script>
+    const form = document.getElementById("registerForm");
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirmPassword");
+    const passwordMessage = document.getElementById("passwordMessage");
+    const formMessage = document.getElementById("formMessage");
+
+    function checkPasswords() {
+      if (!confirmPassword.value) {
+        passwordMessage.classList.add("hidden");
+        confirmPassword.setCustomValidity("");
+        return true;
+      }
+
+      const match = password.value === confirmPassword.value;
+
+      passwordMessage.classList.remove("hidden");
+      passwordMessage.textContent = match
+        ? "Les mots de passe correspondent."
+        : "Les mots de passe ne correspondent pas.";
+
+      passwordMessage.className = match
+        ? "mt-2 text-sm text-green-700"
+        : "mt-2 text-sm text-red-600";
+
+      confirmPassword.setCustomValidity(
+        match ? "" : "Les mots de passe ne correspondent pas."
+      );
+
+      return match;
+    }
+
+    password.addEventListener("input", checkPasswords);
+    confirmPassword.addEventListener("input", checkPasswords);
+
+    form.addEventListener("submit", function(event) {
+      event.preventDefault();
+      formMessage.classList.add("hidden");
+
+      if (!checkPasswords()) {
+        confirmPassword.reportValidity();
+        return;
+      }
+
+      formMessage.textContent =
+        "Le formulaire est valide, mais la création du compte nécessite encore un serveur.";
+      formMessage.classList.remove("hidden");
+      formMessage.classList.remove("text-red-600");
+      formMessage.classList.add("text-green-700");
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1065 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#087443">
+  <title>Petit Bitinda — Dashboard coursier</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bitinda: {
+              50: "#effaf3",
+              100: "#d9f3e2",
+              200: "#b8e8ca",
+              500: "#0b9654",
+              600: "#087443",
+              700: "#075c37",
+              800: "#06482d",
+              900: "#063b26"
+            }
+          },
+          fontFamily: {
+            sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+          },
+          boxShadow: {
+            soft: "0 4px 24px rgba(15, 45, 27, 0.05)"
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Petits ajustements uniquement ; la mise en page utilise Tailwind CSS. */
+    html { scroll-behavior: smooth; }
+    body { -webkit-tap-highlight-color: transparent; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .course-scroll::-webkit-scrollbar { display: none; }
+    .course-scroll { scrollbar-width: none; }
+    .modal-overlay { display: none; }
+    .modal-overlay.open { display: flex; }
+    .toast { opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; transform: translate(-50%, 8px); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800">
+
+<div class="min-h-screen">
+
+  <!-- ================================================
+       SIDEBAR DESKTOP
+       Cachée sur mobile, fixe à gauche sur ordinateur.
+       ================================================ -->
+  <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
+
+    <a href="#" data-page="home" class="mb-10 flex items-center gap-3">
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-bitinda-600 text-xl font-extrabold text-white">P</span>
+      <span>
+        <span class="block text-lg font-extrabold tracking-tight text-bitinda-800">Petit Bitinda</span>
+        <span class="block text-xs text-slate-400">Espace coursier</span>
+      </span>
+    </a>
+
+    <p class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[.18em] text-slate-400">
+      Menu principal
+    </p>
+
+    <nav class="space-y-2" aria-label="Navigation principale desktop">
+      <button data-page="home" class="sidebar-link flex w-full items-center gap-3 rounded-xl bg-bitinda-50 px-4 py-3.5 text-left text-sm font-bold text-bitinda-700 transition hover:bg-bitinda-100">
+        <span class="grid h-7 w-7 place-items-center text-lg">⌂</span>
+        <span>Accueil</span>
+      </button>
+
+      <button data-page="courses" class="sidebar-link flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-bitinda-700">
+        <span class="grid h-7 w-7 place-items-center text-lg">▤</span>
+        <span class="flex-1">Courses</span>
+        <span id="sidebarNewCount" class="rounded-lg bg-bitinda-50 px-2 py-1 text-[10px] font-extrabold text-bitinda-700">03</span>
+      </button>
+
+      <button data-page="missions" class="sidebar-link flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-bitinda-700">
+        <span class="grid h-7 w-7 place-items-center text-lg">✓</span>
+        <span>Mes missions</span>
+      </button>
+    </nav>
+
+    <div class="mt-auto">
+      <div class="mb-4 rounded-2xl bg-bitinda-50 p-4">
+        <div class="mb-2 flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span class="text-xs font-bold text-bitinda-800">Espace partenaire</span>
+        </div>
+        <p class="text-xs leading-5 text-slate-500">
+          Consultez vos demandes et suivez vos livraisons depuis votre espace.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
+        <div id="sideAvatar" class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-bitinda-100 text-sm font-extrabold text-bitinda-700">PM</div>
+        <div class="min-w-0 flex-1">
+          <p id="sideName" class="truncate text-sm font-bold text-slate-800">Patrick Mbuyi</p>
+          <p id="sideCode" class="mt-1 text-xs text-slate-400">PB-CR-001</p>
+        </div>
+        <span class="text-slate-400">●</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================================================
+       ZONE PRINCIPALE
+       Décalée à droite de la sidebar sur desktop.
+       ================================================ -->
+  <div class="min-h-screen lg:ml-64">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <div class="mx-auto flex h-[70px] max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+
+        <div class="flex items-center gap-3 lg:hidden">
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-bitinda-600 text-lg font-extrabold text-white">P</span>
+          <div>
+            <p class="text-sm font-extrabold tracking-tight text-bitinda-800">Petit Bitinda</p>
+            <p class="text-[10px] text-slate-400">Espace coursier</p>
+          </div>
+        </div>
+
+        <div class="hidden lg:block">
+          <p class="text-sm font-bold text-slate-700">Espace de travail</p>
+          <p class="mt-1 text-xs text-slate-400">Gérez votre activité de coursier</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 rounded-full bg-bitinda-50 px-3 py-2">
+            <span id="availabilityDot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span id="availabilityText" class="text-[11px] font-bold text-bitinda-700">Disponible</span>
+          </div>
+          <button data-page="home" aria-label="Retour à l'accueil" id="headerAvatar" class="grid h-10 w-10 place-items-center rounded-xl bg-bitinda-100 text-xs font-extrabold text-bitinda-700">PM</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENU -->
+    <main class="mx-auto max-w-[1500px] px-4 pb-28 pt-6 sm:px-6 sm:pt-8 lg:px-8 lg:pb-10">
+
+      <!-- ============================================
+           ONGLET 1 — ACCUEIL
+           ============================================ -->
+      <section id="page-home" class="page active">
+
+        <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-bitinda-600">Tableau de bord</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              Bonjour, <span id="welcomeName">Patrick</span> 👋
+            </h1>
+            <p class="mt-2 text-sm text-slate-500">Prêt pour votre prochaine livraison ?</p>
+          </div>
+
+          <button data-page="courses" class="hidden items-center gap-2 rounded-xl bg-bitinda-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-bitinda-700 sm:inline-flex">
+            Voir les courses <span>→</span>
+          </button>
+        </div>
+
+        <!-- HERO -->
+        <div class="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-bitinda-800 via-bitinda-700 to-bitinda-500 p-6 text-white sm:p-8">
+          <div class="absolute -right-10 -top-20 h-64 w-64 rounded-full border border-white/10"></div>
+          <div class="absolute -right-2 -top-12 h-48 w-48 rounded-full border border-white/10"></div>
+
+          <div class="relative z-10 max-w-2xl">
+            <span class="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-bold">
+              <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
+              Votre espace partenaire
+            </span>
+            <h2 class="max-w-xl text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">
+              Trouvez votre prochaine course avec Petit Bitinda.
+            </h2>
+            <p class="mt-3 max-w-lg text-sm leading-6 text-white/80">
+              Découvrez les nouvelles demandes, proposez vos frais de livraison et suivez vos missions depuis un seul espace.
+            </p>
+            <button data-page="courses" class="mt-6 inline-flex items-center gap-3 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-bitinda-800 transition hover:bg-bitinda-50">
+              Explorer les courses <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- STATISTIQUES -->
+        <div class="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+
+          <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500">Nouvelles courses</span>
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-amber-50 text-lg text-amber-600">▤</span>
+            </div>
+            <p id="statNew" class="text-3xl font-extrabold tracking-tight text-slate-900">03</p>
+            <p class="mt-2 text-[11px] text-slate-400">Disponibles à consulter</p>
+          </article>
+
+          <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500">Missions actives</span>
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-lg text-blue-600">◷</span>
+            </div>
+            <p id="statMissions" class="text-3xl font-extrabold tracking-tight text-slate-900">02</p>
+            <p class="mt-2 text-[11px] text-slate-400">À confirmer ou à livrer</p>
+          </article>
+
+          <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft sm:p-5">
+            <div class="mb-4 flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-500">Gains des livraisons</span>
+              <span class="grid h-10 w-10 place-items-center rounded-xl bg-bitinda-50 text-lg font-bold text-bitinda-700">₣</span>
+            </div>
+            <p id="statEarnings" class="text-3xl font-extrabold tracking-tight text-slate-900">18k</p>
+            <p class="mt-2 text-[11px] text-slate-400">Missions terminées (démo)</p>
+          </article>
+
+        </div>
+
+        <!-- COURSES + PROFIL -->
+        <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,.8fr)]">
+
+          <section>
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Courses disponibles</h2>
+                <p class="mt-1 text-xs text-slate-400">Les dernières demandes publiques</p>
+              </div>
+              <button data-page="courses" class="shrink-0 text-xs font-extrabold text-bitinda-700 hover:text-bitinda-900">Tout voir →</button>
+            </div>
+            <div id="homeCourses" class="space-y-4"></div>
+          </section>
+
+          <aside class="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
+            <div class="mb-4">
+              <h2 class="text-base font-extrabold text-slate-900">Mon espace coursier</h2>
+              <p class="mt-1 text-xs leading-5 text-slate-400">Vos informations et votre activité en un coup d'œil.</p>
+            </div>
+
+            <div class="rounded-2xl bg-bitinda-50 p-4">
+              <div class="flex items-center gap-3">
+                <div id="profileAvatar" class="grid h-12 w-12 place-items-center rounded-xl bg-white text-sm font-extrabold text-bitinda-700">PM</div>
+                <div class="min-w-0">
+                  <p id="profileName" class="truncate text-sm font-extrabold text-slate-800">Patrick Mbuyi</p>
+                  <p id="profileCode" class="mt-1 text-xs text-bitinda-700">PB-CR-001</p>
+                </div>
+              </div>
+              <div class="mt-4 border-t border-bitinda-100 pt-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Téléphone</p>
+                <p id="profilePhone" class="mt-1 text-sm font-bold text-slate-700">+243 812 345 678</p>
+              </div>
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <button data-page="courses" class="flex w-full items-center gap-3 rounded-xl border border-slate-100 p-3 text-left transition hover:border-bitinda-100 hover:bg-bitinda-50">
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700">▤</span>
+                <span class="flex-1">
+                  <span class="block text-xs font-bold text-slate-800">Découvrir les courses</span>
+                  <span class="mt-1 block text-[10px] text-slate-400">Voir les demandes disponibles</span>
+                </span>
+                <span class="text-slate-400">›</span>
+              </button>
+
+              <button data-page="missions" class="flex w-full items-center gap-3 rounded-xl border border-slate-100 p-3 text-left transition hover:border-bitinda-100 hover:bg-bitinda-50">
+                <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700">✓</span>
+                <span class="flex-1">
+                  <span class="block text-xs font-bold text-slate-800">Suivre mes missions</span>
+                  <span class="mt-1 block text-[10px] text-slate-400">Gérer les livraisons attribuées</span>
+                </span>
+                <span class="text-slate-400">›</span>
+              </button>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+      <!-- ============================================
+           ONGLET 2 — COURSES
+           ============================================ -->
+      <section id="page-courses" class="page">
+
+        <div class="mb-6">
+          <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-bitinda-600">Opportunités</p>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Nouvelles courses</h1>
+          <p class="mt-2 text-sm leading-6 text-slate-500">
+            Les demandes publiques et celles adressées directement à votre compte.
+          </p>
+        </div>
+
+        <div class="mb-4 flex gap-2 overflow-x-auto pb-2 course-scroll" id="courseFilters">
+          <button data-filter="all" class="filter-btn shrink-0 rounded-xl bg-bitinda-600 px-4 py-2.5 text-xs font-bold text-white">Toutes</button>
+          <button data-filter="public" class="filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500">Publiques</button>
+          <button data-filter="direct" class="filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500">Pour moi</button>
+          <button data-filter="review" class="filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500">Négociation</button>
+        </div>
+
+        <div class="mb-5">
+          <input id="courseSearch" type="search" placeholder="Rechercher une course, une adresse…"
+                 class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-bitinda-500 focus:ring-4 focus:ring-bitinda-50">
+        </div>
+
+        <div id="availableCourses" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
+      </section>
+
+      <!-- ============================================
+           ONGLET 3 — MES MISSIONS
+           ============================================ -->
+      <section id="page-missions" class="page">
+
+        <div class="mb-6">
+          <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[.2em] text-bitinda-600">Votre activité</p>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Mes missions</h1>
+          <p class="mt-2 text-sm leading-6 text-slate-500">
+            Retrouvez les courses prises, les propositions en attente et les livraisons terminées.
+          </p>
+        </div>
+
+        <div class="mb-5 flex items-start gap-3 rounded-2xl border border-bitinda-100 bg-bitinda-50 p-4">
+          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-lg text-bitinda-700">✓</span>
+          <div>
+            <p class="text-sm font-extrabold text-bitinda-800">Confirmation par le client</p>
+            <p class="mt-1 text-xs leading-5 text-slate-600">
+              Après votre proposition de prix, la course devient définitive seulement lorsque le client accepte le montant final.
+            </p>
+          </div>
+        </div>
+
+        <div class="mb-5 flex gap-2 overflow-x-auto pb-2 course-scroll" id="missionFilters">
+          <button data-filter="all" class="filter-btn shrink-0 rounded-xl bg-bitinda-600 px-4 py-2.5 text-xs font-bold text-white">Toutes</button>
+          <button data-filter="review" class="filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500">Négociation</button>
+          <button data-filter="confirmed" class="filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500">Confirmées</button>
+          <button data-filter="active" class="filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500">En cours</button>
+          <button data-filter="done" class="filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500">Terminées</button>
+        </div>
+
+        <div id="myMissions" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================================================
+       NAVIGATION MOBILE — EXACTEMENT TROIS ONGLETS
+       ================================================ -->
+  <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur lg:hidden" aria-label="Navigation mobile">
+    <div class="mx-auto grid max-w-xl grid-cols-3 gap-2">
+
+      <button data-page="home" class="mobile-link flex flex-col items-center gap-1 rounded-xl bg-bitinda-50 px-2 py-2 text-bitinda-700">
+        <span class="grid h-7 place-items-center text-xl">⌂</span>
+        <span class="text-[10px] font-extrabold">Accueil</span>
+      </button>
+
+      <button data-page="courses" class="mobile-link flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-slate-400">
+        <span class="relative grid h-7 place-items-center text-xl">
+          ▤
+          <span id="mobileCourseDot" class="absolute -right-2 top-0 hidden h-2 w-2 rounded-full bg-amber-500"></span>
+        </span>
+        <span class="text-[10px] font-bold">Courses</span>
+      </button>
+
+      <button data-page="missions" class="mobile-link flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-slate-400">
+        <span class="grid h-7 place-items-center text-xl">✓</span>
+        <span class="text-[10px] font-bold">Mes missions</span>
+      </button>
+
+    </div>
+  </nav>
+
+</div>
+
+<!-- ================================================
+     MODALE DE TARIFICATION
+     ================================================ -->
+<div id="priceModal" class="modal-overlay fixed inset-0 z-[60] items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-4">
+  <div class="w-full max-w-md rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6">
+    <div class="mb-5 flex items-start justify-between gap-4">
+      <div>
+        <h2 id="modalTitle" class="text-xl font-extrabold text-slate-900">Proposer vos frais</h2>
+        <p id="modalSubtitle" class="mt-2 text-xs leading-5 text-slate-500">Indiquez le montant de livraison.</p>
+      </div>
+      <button id="closeModal" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-slate-100 text-xl text-slate-500 hover:bg-slate-200" aria-label="Fermer">×</button>
+    </div>
+
+    <form id="priceForm">
+      <label for="priceInput" class="mb-2 block text-xs font-bold text-slate-700">Frais de livraison (FC)</label>
+      <input id="priceInput" type="number" min="1" step="500" required
+             class="w-full rounded-xl border border-slate-200 px-4 py-3.5 text-base font-bold outline-none focus:border-bitinda-500 focus:ring-4 focus:ring-bitinda-50">
+      <p id="priceHelp" class="mt-2 text-[11px] leading-5 text-slate-400">
+        Le client doit accepter le montant avant la confirmation définitive.
+      </p>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button type="button" id="cancelModal" class="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600">Annuler</button>
+        <button id="submitPrice" type="submit" class="rounded-xl bg-bitinda-600 px-4 py-3 text-sm font-bold text-white hover:bg-bitinda-700">Envoyer au client</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div id="toast" class="toast fixed bottom-24 left-1/2 z-[80] w-max max-w-[calc(100%-32px)] rounded-xl bg-slate-900 px-5 py-3 text-center text-xs font-semibold leading-5 text-white shadow-xl lg:bottom-6"></div>
+
+<script>
+  /*
+    PETIT BITINDA — MAQUETTE DE PRÉSENTATION
+
+    États :
+    public    : course publique disponible
+    direct    : demande attribuée à un coursier
+    review    : prix proposé, en attente du client
+    confirmed : le client a accepté le prix
+    active    : livraison démarrée
+    done      : livraison terminée
+
+    Le stockage local est uniquement destiné à la démo.
+    Il ne synchronise pas plusieurs appareils.
+  */
+
+  const STORAGE_COURSES = "pb_tailwind_courier_courses_v1";
+  const STORAGE_PROFILE = "pb_tailwind_courier_profile_v1";
+
+  const defaultProfile = {
+    id: "PB-CR-001",
+    firstName: "Patrick",
+    lastName: "Mbuyi",
+    phone: "+243 812 345 678",
+    available: true
+  };
+
+  const defaultCourses = [
+    {
+      id: "PB-2081",
+      type: "Colis",
+      pickup: "Gombe, Boulevard du 30 Juin",
+      destination: "Lingwala, Avenue de la Libération",
+      client: "Sarah K.",
+      phone: "+243 810 000 101",
+      offeredPrice: 6000,
+      courierPrice: null,
+      finalPrice: null,
+      status: "public",
+      assignedTo: null,
+      date: "Aujourd'hui",
+      notes: "Petit colis à manipuler avec soin."
+    },
+    {
+      id: "PB-2082",
+      type: "Achat",
+      pickup: "Kintambo, Magasin Express",
+      destination: "Ngaliema, Ma Campagne",
+      client: "David L.",
+      phone: "+243 820 000 202",
+      offeredPrice: 8000,
+      courierPrice: null,
+      finalPrice: null,
+      status: "direct",
+      assignedTo: "PB-CR-001",
+      date: "Aujourd'hui",
+      notes: "Récupérer un petit sac à la caisse."
+    },
+    {
+      id: "PB-2083",
+      type: "Documents",
+      pickup: "Bandalungwa, Avenue Kasa-Vubu",
+      destination: "Gombe, Immeuble du Gouvernement",
+      client: "Marie N.",
+      phone: "+243 830 000 303",
+      offeredPrice: 5000,
+      courierPrice: 6500,
+      finalPrice: null,
+      status: "review",
+      assignedTo: "PB-CR-001",
+      date: "Aujourd'hui",
+      notes: "Documents à remettre en main propre."
+    },
+    {
+      id: "PB-2074",
+      type: "Colis",
+      pickup: "Gombe, Galerie Présidentielle",
+      destination: "Lemba, Terminus",
+      client: "Kevin M.",
+      phone: "+243 840 000 404",
+      offeredPrice: 7000,
+      courierPrice: 7000,
+      finalPrice: 7000,
+      status: "confirmed",
+      assignedTo: "PB-CR-001",
+      date: "Aujourd'hui",
+      notes: ""
+    },
+    {
+      id: "PB-2068",
+      type: "Achat",
+      pickup: "Victoire, Kalamu",
+      destination: "Kasa-Vubu, Place des Évolués",
+      client: "Aline P.",
+      phone: "+243 850 000 505",
+      offeredPrice: 9000,
+      courierPrice: 9000,
+      finalPrice: 9000,
+      status: "done",
+      assignedTo: "PB-CR-001",
+      date: "Hier",
+      notes: ""
+    }
+  ];
+
+  function readStorage(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value ? JSON.parse(value) : JSON.parse(JSON.stringify(fallback));
+    } catch (error) {
+      return JSON.parse(JSON.stringify(fallback));
+    }
+  }
+
+  let profile = readStorage(STORAGE_PROFILE, defaultProfile);
+  let courses = readStorage(STORAGE_COURSES, defaultCourses);
+  let activeCourseId = null;
+  let modalMode = "counter";
+  let courseFilter = "all";
+  let missionFilter = "all";
+
+  function saveData() {
+    localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
+    localStorage.setItem(STORAGE_COURSES, JSON.stringify(courses));
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function money(value) {
+    return Number(value || 0).toLocaleString("fr-FR") + " FC";
+  }
+
+  function initials() {
+    return ((profile.firstName || "P").charAt(0) +
+      (profile.lastName || "B").charAt(0)).toUpperCase();
+  }
+
+  function isMine(course) {
+    return course.assignedTo === profile.id;
+  }
+
+  function statusInfo(status) {
+    const statuses = {
+      public: {
+        label: "Nouvelle course",
+        css: "bg-amber-50 text-amber-700"
+      },
+      direct: {
+        label: "Demande directe",
+        css: "bg-violet-50 text-violet-700"
+      },
+      review: {
+        label: "Attente du client",
+        css: "bg-blue-50 text-blue-700"
+      },
+      confirmed: {
+        label: "Confirmée",
+        css: "bg-bitinda-50 text-bitinda-700"
+      },
+      active: {
+        label: "En livraison",
+        css: "bg-sky-50 text-sky-700"
+      },
+      done: {
+        label: "Terminée",
+        css: "bg-emerald-50 text-emerald-700"
+      }
+    };
+    return statuses[status] || statuses.public;
+  }
+
+  function visiblePublicOrDirect(course) {
+    if (course.status === "public" && !course.assignedTo) return true;
+    return isMine(course) && ["direct", "review"].includes(course.status);
+  }
+
+  function visibleMission(course) {
+    return isMine(course) &&
+      ["review", "confirmed", "active", "done"].includes(course.status);
+  }
+
+  function actionButtons(course, context) {
+    if (context === "courses") {
+      if (course.status === "public" && !course.assignedTo) {
+        return `
+          <button data-action="claim" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl bg-bitinda-600 px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-bitinda-700">
+            Prendre cette course
+          </button>`;
+      }
+
+      if (course.status === "direct" && isMine(course)) {
+        return `
+          <button data-action="accept-offer" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl bg-bitinda-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-bitinda-700">
+            Accepter les frais
+          </button>
+          <button data-action="counter" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50">
+            Contre-proposer
+          </button>`;
+      }
+
+      if (course.status === "review" && isMine(course)) {
+        return `
+          <button data-action="details" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-700 hover:bg-blue-100">
+            Voir la proposition
+          </button>`;
+      }
+    }
+
+    if (context === "missions") {
+      if (course.status === "review") {
+        return `
+          <button data-action="details" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-700">
+            Voir la proposition
+          </button>`;
+      }
+
+      if (course.status === "confirmed") {
+        return `
+          <button data-action="start" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl bg-bitinda-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-bitinda-700">
+            Commencer la course
+          </button>`;
+      }
+
+      if (course.status === "active") {
+        return `
+          <button data-action="finish" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl bg-bitinda-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-bitinda-700">
+            Terminer la livraison
+          </button>`;
+      }
+
+      if (course.status === "done") {
+        return `
+          <button data-action="details" data-id="${escapeHTML(course.id)}"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-600">
+            Détails
+          </button>`;
+      }
+    }
+
+    return "";
+  }
+
+  function courseCard(course, context) {
+    const state = statusInfo(course.status);
+    const amount = course.finalPrice ?? course.courierPrice ?? course.offeredPrice;
+
+    return `
+      <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-soft transition hover:border-bitinda-200 sm:p-5">
+        <div class="mb-4 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="mb-1.5 text-[10px] font-semibold text-slate-400">
+              ${escapeHTML(course.id)} <span class="mx-1">·</span> ${escapeHTML(course.date || "Aujourd'hui")}
+            </p>
+            <h3 class="text-sm font-extrabold text-slate-900">${escapeHTML(course.type)} — ${escapeHTML(course.client)}</h3>
+          </div>
+          <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-[9px] font-extrabold ${state.css}">
+            ${state.label}
+          </span>
+        </div>
+
+        <div class="mb-4 grid grid-cols-[15px_minmax(0,1fr)] gap-3">
+          <div class="flex flex-col items-center pt-1">
+            <span class="h-2.5 w-2.5 rounded-full border-2 border-bitinda-600"></span>
+            <span class="my-1 h-7 border-l border-dashed border-slate-300"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-bitinda-600"></span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="min-w-0">
+              <p class="mb-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Départ</p>
+              <p class="break-words text-xs font-semibold leading-5 text-slate-700">${escapeHTML(course.pickup)}</p>
+            </div>
+            <div class="min-w-0">
+              <p class="mb-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-400">Destination</p>
+              <p class="break-words text-xs font-semibold leading-5 text-slate-700">${escapeHTML(course.destination)}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4 flex flex-wrap gap-x-4 gap-y-2 border-y border-slate-100 py-3">
+          <span class="text-[10px] text-slate-400">Type : <strong class="text-slate-700">${escapeHTML(course.type)}</strong></span>
+          <span class="text-[10px] text-slate-400">Frais client : <strong class="text-slate-700">${money(course.offeredPrice)}</strong></span>
+        </div>
+
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="mb-1 text-[10px] text-slate-400">${course.status === "review" ? "Votre proposition" : "Frais de livraison"}</p>
+            <p class="text-lg font-extrabold tracking-tight text-slate-900">${money(amount)}</p>
+          </div>
+          <div class="flex flex-wrap justify-end gap-2">
+            ${actionButtons(course, context)}
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function emptyState(title, description) {
+    return `
+      <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+        <div class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-bitinda-50 text-xl text-bitinda-700">▤</div>
+        <h3 class="text-sm font-extrabold text-slate-800">${escapeHTML(title)}</h3>
+        <p class="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-400">${escapeHTML(description)}</p>
+      </div>`;
+  }
+
+  function renderProfile() {
+    const fullName = `${profile.firstName || ""} ${profile.lastName || ""}`.trim();
+    const avatar = initials();
+
+    document.getElementById("welcomeName").textContent = profile.firstName || "Coursier";
+    document.getElementById("headerAvatar").textContent = avatar;
+    document.getElementById("sideAvatar").textContent = avatar;
+    document.getElementById("profileAvatar").textContent = avatar;
+
+    document.getElementById("sideName").textContent = fullName;
+    document.getElementById("profileName").textContent = fullName;
+    document.getElementById("sideCode").textContent = profile.id;
+    document.getElementById("profileCode").textContent = profile.id;
+    document.getElementById("profilePhone").textContent = profile.phone || "Non renseigné";
+
+    document.getElementById("availabilityText").textContent =
+      profile.available ? "Disponible" : "Indisponible";
+
+    document.getElementById("availabilityDot").className =
+      "h-2 w-2 rounded-full " + (profile.available ? "bg-emerald-500" : "bg-slate-400");
+  }
+
+  function renderHome() {
+    const publicCourses = courses.filter(c => c.status === "public" && !c.assignedTo);
+    const myMissions = courses.filter(visibleMission);
+    const completed = courses.filter(c => isMine(c) && c.status === "done");
+
+    const earnings = completed.reduce((sum, c) =>
+      sum + Number(c.finalPrice ?? c.courierPrice ?? c.offeredPrice ?? 0), 0);
+
+    document.getElementById("statNew").textContent = String(publicCourses.length).padStart(2, "0");
+    document.getElementById("statMissions").textContent =
+      String(myMissions.filter(c => c.status !== "done").length).padStart(2, "0");
+    document.getElementById("statEarnings").textContent = compactMoney(earnings);
+
+    document.getElementById("sidebarNewCount").textContent = String(publicCourses.length).padStart(2, "0");
+    document.getElementById("mobileCourseDot").classList.toggle("hidden", publicCourses.length === 0);
+
+    document.getElementById("homeCourses").innerHTML = publicCourses.length
+      ? publicCourses.slice(0, 2).map(c => courseCard(c, "courses")).join("")
+      : emptyState("Aucune nouvelle course", "Les prochaines courses publiques apparaîtront ici.");
+  }
+
+  function compactMoney(amount) {
+    const value = Number(amount || 0);
+    if (value >= 1000000) return (value / 1000000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "M";
+    if (value >= 1000) return (value / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "k";
+    return String(value);
+  }
+
+  function renderCourses() {
+    const query = document.getElementById("courseSearch").value.trim().toLowerCase();
+
+    const filtered = courses.filter(course => {
+      if (!visiblePublicOrDirect(course)) return false;
+
+      const filterMatch =
+        courseFilter === "all" ||
+        (courseFilter === "public" && course.status === "public") ||
+        (courseFilter === "direct" && course.status === "direct") ||
+        (courseFilter === "review" && course.status === "review");
+
+      const searchable = [
+        course.id, course.type, course.client,
+        course.pickup, course.destination
+      ].join(" ").toLowerCase();
+
+      return filterMatch && searchable.includes(query);
+    });
+
+    document.getElementById("availableCourses").innerHTML = filtered.length
+      ? filtered.map(c => courseCard(c, "courses")).join("")
+      : emptyState("Aucune course trouvée", "Essayez un autre filtre ou revenez consulter les demandes plus tard.");
+  }
+
+  function renderMissions() {
+    const filtered = courses.filter(course => {
+      if (!visibleMission(course)) return false;
+      return missionFilter === "all" || course.status === missionFilter;
+    });
+
+    document.getElementById("myMissions").innerHTML = filtered.length
+      ? filtered.map(c => courseCard(c, "missions")).join("")
+      : emptyState("Aucune mission dans cette catégorie", "Les courses qui vous sont attribuées apparaîtront ici.");
+  }
+
+  function renderAll() {
+    renderProfile();
+    renderHome();
+    renderCourses();
+    renderMissions();
+  }
+
+  function navigate(pageName) {
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.toggle("active", page.id === "page-" + pageName);
+    });
+
+    document.querySelectorAll(".sidebar-link").forEach(button => {
+      const active = button.dataset.page === pageName;
+      button.classList.toggle("bg-bitinda-50", active);
+      button.classList.toggle("text-bitinda-700", active);
+      button.classList.toggle("font-bold", active);
+      button.classList.toggle("text-slate-500", !active);
+      button.classList.toggle("font-semibold", !active);
+    });
+
+    document.querySelectorAll(".mobile-link").forEach(button => {
+      const active = button.dataset.page === pageName;
+      button.classList.toggle("bg-bitinda-50", active);
+      button.classList.toggle("text-bitinda-700", active);
+      button.classList.toggle("text-slate-400", !active);
+
+      const label = button.querySelector("span:last-child");
+      if (label) {
+        label.classList.toggle("font-extrabold", active);
+        label.classList.toggle("font-bold", !active);
+      }
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 3000);
+  }
+
+  function findCourse(id) {
+    return courses.find(c => c.id === id);
+  }
+
+  function openPriceModal(course, mode) {
+    activeCourseId = course.id;
+    modalMode = mode;
+
+    const modal = document.getElementById("priceModal");
+    const input = document.getElementById("priceInput");
+
+    if (mode === "accept") {
+      document.getElementById("modalTitle").textContent = "Accepter les frais";
+      document.getElementById("modalSubtitle").textContent =
+        "Vous acceptez le montant proposé par le client.";
+      document.getElementById("submitPrice").textContent = "Envoyer au client";
+      document.getElementById("priceHelp").textContent =
+        "Votre accord sera transmis au client. La course sera définitive après sa confirmation.";
+      input.value = course.offeredPrice;
+    } else {
+      document.getElementById("modalTitle").textContent = "Contre-proposition";
+      document.getElementById("modalSubtitle").textContent =
+        "Proposez un montant pour effectuer cette livraison.";
+      document.getElementById("submitPrice").textContent = "Envoyer ma proposition";
+      document.getElementById("priceHelp").textContent =
+        "Le client devra accepter votre proposition avant que la course soit confirmée.";
+      input.value = course.courierPrice ?? course.offeredPrice;
+    }
+
+    modal.classList.add("open");
+    setTimeout(() => input.focus(), 100);
+  }
+
+  function closePriceModal() {
+    document.getElementById("priceModal").classList.remove("open");
+    activeCourseId = null;
+  }
+
+  function showCourseDetails(course) {
+    const details = [
+      "Course : " + course.id,
+      "Type : " + course.type,
+      "Client : " + course.client,
+      "Téléphone : " + (course.phone || "Non renseigné"),
+      "Départ : " + course.pickup,
+      "Destination : " + course.destination,
+      "Frais proposés par le client : " + money(course.offeredPrice),
+      "Votre proposition : " + (course.courierPrice ? money(course.courierPrice) : "Aucune"),
+      "Statut : " + statusInfo(course.status).label,
+      course.notes ? "Instructions : " + course.notes : ""
+    ].filter(Boolean).join("\n");
+
+    alert(details);
+  }
+
+  // Navigation sidebar, navigation mobile et raccourcis.
+  document.addEventListener("click", event => {
+    const pageButton = event.target.closest("[data-page]");
+    if (pageButton) {
+      event.preventDefault();
+      navigate(pageButton.dataset.page);
+      return;
+    }
+
+    const filterButton = event.target.closest("#courseFilters [data-filter]");
+    if (filterButton) {
+      courseFilter = filterButton.dataset.filter;
+      document.querySelectorAll("#courseFilters [data-filter]").forEach(button => {
+        const active = button === filterButton;
+        button.className = active
+          ? "filter-btn shrink-0 rounded-xl bg-bitinda-600 px-4 py-2.5 text-xs font-bold text-white"
+          : "filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500";
+      });
+      renderCourses();
+      return;
+    }
+
+    const missionFilterButton = event.target.closest("#missionFilters [data-filter]");
+    if (missionFilterButton) {
+      missionFilter = missionFilterButton.dataset.filter;
+      document.querySelectorAll("#missionFilters [data-filter]").forEach(button => {
+        const active = button === missionFilterButton;
+        button.className = active
+          ? "filter-btn shrink-0 rounded-xl bg-bitinda-600 px-4 py-2.5 text-xs font-bold text-white"
+          : "filter-btn shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-500";
+      });
+      renderMissions();
+      return;
+    }
+
+    if (event.target.closest("#closeModal") || event.target.closest("#cancelModal")) {
+      closePriceModal();
+      return;
+    }
+
+    if (event.target.id === "priceModal") {
+      closePriceModal();
+      return;
+    }
+
+    const actionButton = event.target.closest("[data-action]");
+    if (!actionButton) return;
+
+    const course = findCourse(actionButton.dataset.id);
+    if (!course) return;
+
+    switch (actionButton.dataset.action) {
+      case "claim": {
+        // Dans la démo, la première prise attribue la course au coursier actif.
+        if (course.status !== "public" || course.assignedTo) {
+          showToast("Cette course a déjà été prise.");
+          renderAll();
+          return;
+        }
+
+        course.assignedTo = profile.id;
+        course.status = "review";
+        course.courierPrice = Number(course.offeredPrice);
+        saveData();
+        renderAll();
+        navigate("missions");
+        showToast("Course prise. Le client doit confirmer le prix.");
+        break;
+      }
+
+      case "accept-offer":
+        if (!isMine(course)) return;
+        openPriceModal(course, "accept");
+        break;
+
+      case "counter":
+        if (!isMine(course)) return;
+        openPriceModal(course, "counter");
+        break;
+
+      case "details":
+        showCourseDetails(course);
+        break;
+
+      case "start":
+        if (!isMine(course) || course.status !== "confirmed") return;
+        course.status = "active";
+        saveData();
+        renderAll();
+        showToast("La livraison a commencé.");
+        break;
+
+      case "finish":
+        if (!isMine(course) || course.status !== "active") return;
+        course.status = "done";
+        saveData();
+        renderAll();
+        showToast("Livraison terminée. Bravo !");
+        break;
+    }
+  });
+
+  document.getElementById("courseSearch").addEventListener("input", renderCourses);
+
+  document.getElementById("priceForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    const course = findCourse(activeCourseId);
+    const price = Number(document.getElementById("priceInput").value);
+
+    if (!course || !isMine(course)) {
+      closePriceModal();
+      showToast("Cette course n'est plus attribuée à votre compte.");
+      return;
+    }
+
+    if (!Number.isFinite(price) || price <= 0) {
+      showToast("Veuillez entrer un montant valide.");
+      return;
+    }
+
+    // Ne pas confirmer définitivement ici : le client doit encore accepter.
+    course.courierPrice = price;
+    course.finalPrice = null;
+    course.status = "review";
+
+    saveData();
+    closePriceModal();
+    renderAll();
+    navigate("missions");
+
+    showToast(
+      modalMode === "accept"
+        ? "Votre accord a été envoyé. En attente du client."
+        : "Contre-proposition envoyée au client."
+    );
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closePriceModal();
+  });
+
+  renderAll();
+</script>
+
+</body>
+</html>

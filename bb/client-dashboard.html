@@ -1,0 +1,1260 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petit Bitinda — Espace client</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: "#07864B",
+            pale: "#EAF9F0",
+            darkgreen: "#073B2D"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    [hidden] { display: none !important; }
+    body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+    .field {
+      width: 100%;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      outline: none;
+      color: #1f2937;
+    }
+    .field:focus {
+      border-color: #07864B;
+      box-shadow: 0 0 0 3px #07864B20;
+    }
+    .btn-primary {
+      background: #07864B;
+      color: white;
+      padding: 12px 17px;
+      border-radius: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: #066D3E; }
+    .btn-secondary {
+      border: 1px solid #D1D5DB;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      background: white;
+    }
+    .nav-active { background: #EAF9F0; color: #07864B; font-weight: 700; }
+    .nav-button { transition: background .15s ease; }
+    .courier-avatar {
+      background: linear-gradient(135deg,#EAF9F0,#C9F0D9);
+    }
+    .modal-backdrop { background: rgba(15,23,42,.55); }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- MOBILE HEADER -->
+  <header class="lg:hidden bg-white border-b px-4 py-4 flex items-center justify-between">
+    <button onclick="showTab('accueil')" class="text-xl font-extrabold text-brand">
+      Petit Bitinda
+    </button>
+    <button onclick="showTab('profil')" class="w-10 h-10 rounded-full bg-pale text-brand font-bold">
+      <span id="mobileInitials">CL</span>
+    </button>
+  </header>
+
+  <div class="min-h-screen lg:flex">
+
+    <!-- SIDEBAR -->
+    <aside class="hidden lg:flex w-64 fixed inset-y-0 left-0 bg-white border-r p-5 flex-col z-20">
+      <button onclick="showTab('accueil')" class="text-left text-2xl font-extrabold text-brand mb-10">
+        Petit Bitinda
+      </button>
+
+      <p class="text-xs uppercase tracking-wider text-gray-400 font-bold mb-3">Espace client</p>
+
+      <nav class="space-y-2">
+        <button data-tab="accueil" onclick="showTab('accueil')"
+          class="nav-button nav-active w-full flex items-center gap-3 p-3 rounded-xl text-left">
+          <span>⌂</span> Accueil
+        </button>
+        <button data-tab="historique" onclick="showTab('historique')"
+          class="nav-button w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-gray-50">
+          <span>▤</span> Mes courses
+        </button>
+        <button data-tab="profil" onclick="showTab('profil')"
+          class="nav-button w-full flex items-center gap-3 p-3 rounded-xl text-left hover:bg-gray-50">
+          <span>♙</span> Mon profil
+        </button>
+      </nav>
+
+      <div class="mt-auto bg-pale rounded-2xl p-4">
+        <p class="font-bold text-darkgreen">Besoin d'un coursier ?</p>
+        <p class="text-sm text-gray-600 mt-2">
+          Choisissez un coursier, expliquez votre besoin et convenez ensemble des frais.
+        </p>
+        <button onclick="showTab('accueil')" class="text-brand font-bold text-sm mt-3">
+          Voir les coursiers →
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 min-w-0 lg:ml-64">
+      <header class="hidden lg:flex bg-white border-b px-8 py-4 items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Votre espace personnel</p>
+          <p class="font-bold">Bienvenue sur Petit Bitinda</p>
+        </div>
+        <button onclick="showTab('profil')" class="flex items-center gap-3">
+          <div class="text-right">
+            <p id="headerClientName" class="font-semibold">Mon compte</p>
+            <p class="text-xs text-gray-500">Espace client</p>
+          </div>
+          <span id="headerInitials" class="w-10 h-10 rounded-full bg-pale text-brand flex items-center justify-center font-bold">CL</span>
+        </button>
+      </header>
+
+      <div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
+
+        <!-- ACCUEIL -->
+        <section id="tab-accueil">
+          <div class="relative overflow-hidden bg-darkgreen rounded-3xl p-6 sm:p-9 text-white mb-8">
+            <div class="relative z-10 max-w-2xl">
+              <span class="inline-block bg-white/10 rounded-full px-3 py-1 text-sm mb-4">
+                Vos courses, en toute simplicité
+              </span>
+              <h1 class="text-3xl sm:text-4xl font-extrabold leading-tight">
+                Quelle course souhaitez-vous confier ?
+              </h1>
+              <p class="text-white/80 mt-3 max-w-xl">
+                Trouvez un coursier, expliquez ce dont vous avez besoin et négociez les frais avant de confirmer.
+              </p>
+              <button onclick="openCourseForm(null)"
+                class="mt-6 bg-white text-darkgreen font-bold rounded-xl px-5 py-3 hover:bg-gray-100">
+                + Demander une course
+              </button>
+            </div>
+            <div class="absolute -right-12 -bottom-20 w-64 h-64 rounded-full bg-white/5"></div>
+            <div class="absolute right-20 -top-20 w-48 h-48 rounded-full bg-white/5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-8">
+            <div class="bg-white border rounded-2xl p-4">
+              <p class="text-sm text-gray-500">Mes demandes</p>
+              <p id="statTotal" class="text-2xl font-extrabold mt-1">0</p>
+            </div>
+            <div class="bg-white border rounded-2xl p-4">
+              <p class="text-sm text-gray-500">En attente</p>
+              <p id="statPending" class="text-2xl font-extrabold mt-1">0</p>
+            </div>
+            <div class="bg-white border rounded-2xl p-4 col-span-2 sm:col-span-1">
+              <p class="text-sm text-gray-500">Confirmées</p>
+              <p id="statConfirmed" class="text-2xl font-extrabold mt-1">0</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-2xl font-extrabold">Choisissez votre coursier</h2>
+              <p class="text-gray-500 mt-1">Consultez son profil avant de lui confier une course.</p>
+            </div>
+            <span class="text-xs text-gray-500">Profils fictifs pour la démonstration</span>
+          </div>
+
+          <div id="courierGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+          <div class="mt-8 bg-white border rounded-2xl p-5 sm:p-6">
+            <h2 class="font-extrabold text-lg">Comment ça fonctionne ?</h2>
+            <div class="grid sm:grid-cols-3 gap-5 mt-4">
+              <div>
+                <p class="text-brand font-extrabold">01 — Choisir</p>
+                <p class="font-semibold mt-1">Sélectionnez un coursier</p>
+                <p class="text-sm text-gray-500 mt-1">Consultez son nom, son code et son profil.</p>
+              </div>
+              <div>
+                <p class="text-brand font-extrabold">02 — Demander</p>
+                <p class="font-semibold mt-1">Décrivez votre course</p>
+                <p class="text-sm text-gray-500 mt-1">Précisez les instructions, les adresses et votre proposition.</p>
+              </div>
+              <div>
+                <p class="text-brand font-extrabold">03 — S'accorder</p>
+                <p class="font-semibold mt-1">Négociez les frais</p>
+                <p class="text-sm text-gray-500 mt-1">La course n'est confirmée qu'après accord des deux parties.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROFIL DU COURSIER -->
+        <section id="tab-coursier" hidden>
+          <button onclick="showTab('accueil')" class="text-brand font-semibold mb-5">
+            ← Retour aux coursiers
+          </button>
+          <div id="courierProfileContent"></div>
+        </section>
+
+        <!-- HISTORIQUE -->
+        <section id="tab-historique" hidden>
+          <div class="mb-6">
+            <h1 class="text-3xl font-extrabold">Mes courses</h1>
+            <p class="text-gray-500 mt-2">Suivez vos demandes, les réponses et les propositions de frais.</p>
+          </div>
+          <div id="historyList" class="space-y-4"></div>
+          <div id="emptyHistory" class="bg-white border rounded-2xl p-10 text-center">
+            <div class="text-4xl mb-3">🛵</div>
+            <h2 class="font-bold text-lg">Aucune course pour le moment</h2>
+            <p class="text-gray-500 mt-2">Vos demandes apparaîtront ici après leur enregistrement.</p>
+            <button onclick="showTab('accueil')" class="btn-primary mt-5">Trouver un coursier</button>
+          </div>
+        </section>
+
+        <!-- PROFIL CLIENT -->
+        <section id="tab-profil" hidden>
+          <div class="mb-6">
+            <h1 class="text-3xl font-extrabold">Mon profil</h1>
+            <p class="text-gray-500 mt-2">Vos coordonnées pour faciliter les échanges avec les coursiers.</p>
+          </div>
+          <form id="profileForm" class="bg-white border rounded-2xl p-5 sm:p-7 max-w-2xl space-y-5">
+            <div>
+              <label for="clientName" class="block font-semibold mb-2">Nom complet *</label>
+              <input id="clientName" class="field" required placeholder="Votre nom et prénom">
+            </div>
+            <div>
+              <label for="clientPhone" class="block font-semibold mb-2">Numéro WhatsApp *</label>
+              <input id="clientPhone" class="field" type="tel" required placeholder="+243 ...">
+            </div>
+            <div>
+              <label for="clientEmail" class="block font-semibold mb-2">Adresse e-mail</label>
+              <input id="clientEmail" class="field" type="email" placeholder="vous@exemple.com">
+            </div>
+            <div>
+              <label for="clientAddress" class="block font-semibold mb-2">Adresse habituelle</label>
+              <textarea id="clientAddress" class="field" rows="3" placeholder="Commune, quartier, avenue..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Enregistrer mon profil</button>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- NAVIGATION MOBILE -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t z-30 grid grid-cols-3 px-2 py-2">
+    <button data-tab="accueil" onclick="showTab('accueil')" class="nav-button nav-active rounded-xl py-2 text-sm">
+      <span class="block text-lg">⌂</span>Accueil
+    </button>
+    <button data-tab="historique" onclick="showTab('historique')" class="nav-button rounded-xl py-2 text-sm">
+      <span class="block text-lg">▤</span>Mes courses
+    </button>
+    <button data-tab="profil" onclick="showTab('profil')" class="nav-button rounded-xl py-2 text-sm">
+      <span class="block text-lg">♙</span>Mon profil
+    </button>
+  </nav>
+
+  <!-- FORMULAIRE MODAL -->
+  <div id="courseModal" hidden class="fixed inset-0 z-50 modal-backdrop p-3 sm:p-6 overflow-y-auto">
+    <div class="min-h-full flex items-start sm:items-center justify-center py-4">
+      <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl">
+        <div class="p-5 sm:p-7 border-b flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold">Demander une course</h2>
+            <p class="text-gray-500 text-sm mt-1">Décrivez votre besoin et proposez vos frais.</p>
+          </div>
+          <button type="button" onclick="closeCourseForm()" class="text-3xl leading-none text-gray-400" aria-label="Fermer">×</button>
+        </div>
+
+        <form id="courseForm" class="p-5 sm:p-7 space-y-5">
+          <!-- COURSier sélectionné -->
+          <div id="selectedCourierBox" class="bg-pale rounded-2xl p-4">
+            <p class="text-xs text-brand font-bold uppercase tracking-wide">Coursier choisi</p>
+            <p id="selectedCourierName" class="font-extrabold text-lg mt-1"></p>
+            <p id="selectedCourierCode" class="text-sm text-gray-600"></p>
+            <button id="changeCourierBtn" type="button" onclick="clearSelectedCourier()"
+              class="text-sm text-brand font-bold mt-2 underline">
+              Choisir un autre coursier
+            </button>
+          </div>
+
+          <div id="chooseCourierInline" hidden>
+            <label for="courseCourier" class="block font-semibold mb-2">Coursier destinataire *</label>
+            <select id="courseCourier" class="field"></select>
+            <p class="text-xs text-gray-500 mt-1">Votre demande sera adressée au coursier sélectionné.</p>
+          </div>
+
+          <!-- TYPE -->
+          <div>
+            <label for="courseType" class="block font-semibold mb-2">Type de course *</label>
+            <select id="courseType" class="field" required>
+              <option value="achat">Faire un achat pour moi</option>
+              <option value="colis">Récupérer ou déposer un colis</option>
+              <option value="demarche">Effectuer une démarche</option>
+              <option value="autre">Autre service</option>
+            </select>
+          </div>
+
+          <!-- DESCRIPTION -->
+          <div>
+            <label for="courseDescription" class="block font-semibold mb-2">Instructions précises *</label>
+            <textarea id="courseDescription" class="field" rows="4" maxlength="1500" required
+              placeholder="Expliquez ce que le coursier doit faire, acheter, récupérer, rapporter ou remettre..."></textarea>
+            <p class="text-xs text-gray-500 mt-1">Soyez aussi précis que possible pour éviter les malentendus.</p>
+          </div>
+
+          <!-- ACHATS -->
+          <div id="purchaseFields" class="border rounded-2xl p-4 space-y-4">
+            <div>
+              <h3 class="font-bold text-lg">Budget et financement des achats</h3>
+              <p class="text-sm text-gray-500 mt-1">
+                Le budget des articles est distinct des frais de course.
+              </p>
+            </div>
+            <div>
+              <label for="purchaseBudget" class="block font-semibold mb-2">Montant estimé des achats (CDF) *</label>
+              <input id="purchaseBudget" class="field" type="number" min="1" step="1" placeholder="Ex. : 15000">
+            </div>
+            <div>
+              <label for="purchasePayment" class="block font-semibold mb-2">Comment fournir l'argent des achats ? *</label>
+              <select id="purchasePayment" class="field">
+                <option value="mobile">Mobile Money, selon les modalités convenues</option>
+                <option value="especes">Remettre l'argent au coursier en personne</option>
+                <option value="accord">En discuter avec le coursier avant l'achat</option>
+              </select>
+            </div>
+            <div class="bg-amber-50 text-amber-900 text-sm rounded-xl p-3">
+              <strong>Important :</strong> le coursier ne doit pas commencer les achats avant que les deux parties aient convenu du financement. Ne considérez pas un transfert comme effectué tant qu'il n'a pas été vérifié.
+            </div>
+          </div>
+
+          <!-- ADRESSES -->
+          <div class="border-t pt-5 space-y-4">
+            <h3 class="font-bold text-lg">Lieu de départ et destination</h3>
+            <div>
+              <label for="courseCommune" class="block font-semibold mb-2">Commune de départ *</label>
+              <select id="courseCommune" class="field" required>
+                <option value="">Choisir une commune</option>
+                <option>Bandalungwa</option>
+                <option>Barumbu</option>
+                <option>Bumbu</option>
+                <option>Gombe</option>
+                <option>Kalamu</option>
+                <option>Kasa-Vubu</option>
+                <option>Kimbanseke</option>
+                <option>Kinshasa</option>
+                <option>Kintambo</option>
+                <option>Kisenso</option>
+                <option>Lemba</option>
+                <option>Limete</option>
+                <option>Lingwala</option>
+                <option>Makala</option>
+                <option>Maluku</option>
+                <option>Masina</option>
+                <option>Matete</option>
+                <option>Mont-Ngafula</option>
+                <option>N'Djili</option>
+                <option>Ngaba</option>
+                <option>Ngaliema</option>
+                <option>Ngiri-Ngiri</option>
+                <option>Nsele</option>
+                <option>Selembao</option>
+              </select>
+            </div>
+            <div>
+              <label for="courseAddress" class="block font-semibold mb-2">Adresse précise de départ *</label>
+              <textarea id="courseAddress" class="field" rows="2" required
+                placeholder="Quartier, avenue, numéro, repère ou lieu de rendez-vous..."></textarea>
+            </div>
+            <div>
+              <label for="courseDestination" class="block font-semibold mb-2">Destination (facultatif)</label>
+              <textarea id="courseDestination" class="field" rows="2"
+                placeholder="Adresse du magasin, du destinataire ou du lieu à rejoindre..."></textarea>
+            </div>
+          </div>
+
+          <!-- FRAIS -->
+          <div class="border-t pt-5 space-y-4">
+            <h3 class="font-bold text-lg">Votre proposition de frais</h3>
+            <p class="text-sm text-gray-500">
+              Le montant proposé concerne le service du coursier, et non l'argent des achats. Le coursier peut accepter ou proposer un autre montant.
+            </p>
+            <div>
+              <label for="courseAmount" class="block font-semibold mb-2">Frais de course proposés (CDF) *</label>
+              <input id="courseAmount" class="field" type="number" min="1" step="1" required placeholder="Ex. : 5000">
+            </div>
+            <div class="bg-gray-50 border rounded-xl p-3 text-sm">
+              <p class="font-bold">Comment se passe la négociation ?</p>
+              <p class="text-gray-600 mt-1">
+                Votre proposition n'est pas automatiquement acceptée. Le coursier peut l'accepter ou faire une contre-proposition. Vous devez accepter son nouveau montant avant que la course soit confirmée.
+              </p>
+            </div>
+          </div>
+
+          <!-- CONTACT CLIENT -->
+          <div class="border-t pt-5 space-y-3">
+            <h3 class="font-bold text-lg">Vos coordonnées</h3>
+            <div>
+              <label for="courseClientName" class="block font-semibold mb-2">Votre nom complet *</label>
+              <input id="courseClientName" class="field" required placeholder="Nom et prénom">
+            </div>
+            <div>
+              <label for="courseWhatsapp" class="block font-semibold mb-2">Votre numéro WhatsApp *</label>
+              <input id="courseWhatsapp" class="field" type="tel" required placeholder="+243 ...">
+            </div>
+            <p class="text-xs text-gray-500">
+              Le contact WhatsApp du coursier pourra être affiché après l'acceptation de la demande, selon les règles de la plateforme. Ce formulaire de démonstration ne révèle pas de véritable numéro.
+            </p>
+          </div>
+
+          <label class="flex items-start gap-3 text-sm">
+            <input id="courseAgreement" type="checkbox" required class="mt-1 accent-green-700">
+            <span>Je confirme que les informations fournies sont correctes et comprends que ma proposition de frais doit être acceptée avant la confirmation de la course.</span>
+          </label>
+
+          <div class="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+            <button type="button" onclick="closeCourseForm()" class="btn-secondary flex-1">Annuler</button>
+            <button type="submit" class="btn-primary flex-1">Envoyer ma demande</button>
+          </div>
+          <p class="text-xs text-gray-400">
+            Démonstration locale : aucune demande n'est transmise à un véritable coursier sans serveur connecté.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DÉTAIL / NÉGOCIATION -->
+  <div id="detailModal" hidden class="fixed inset-0 z-50 modal-backdrop p-3 sm:p-6 overflow-y-auto">
+    <div class="min-h-full flex items-start sm:items-center justify-center py-4">
+      <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl">
+        <div class="p-5 sm:p-6 border-b flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold">Détails de la demande</h2>
+            <p class="text-sm text-gray-500 mt-1" id="detailReference"></p>
+          </div>
+          <button onclick="closeDetail()" class="text-3xl leading-none text-gray-400" aria-label="Fermer">×</button>
+        </div>
+        <div id="detailContent" class="p-5 sm:p-6 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" hidden class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[70]
+       bg-gray-900 text-white px-5 py-3 rounded-xl shadow-lg text-sm max-w-sm w-max">
+  </div>
+
+  <script>
+    "use strict";
+
+    // -----------------------------------------------
+    // DONNÉES DE DÉMONSTRATION
+    // Remplacer ces profils par les données réelles
+    // lorsque le serveur sera disponible.
+    // -----------------------------------------------
+
+    const couriers = [
+      {
+        id: "PB-CR-001",
+        name: "Patrick Mbuyi",
+        rating: "4,8",
+        reviews: 32,
+        specialty: "Achats et petites courses",
+        bio: "Profil de démonstration. Les consignes, le rendez-vous et les modalités de paiement doivent être convenus avant le début de la course.",
+        initials: "PM",
+        color: "from-green-100 to-emerald-200",
+        phone: ""
+      },
+      {
+        id: "PB-CR-002",
+        name: "Grâce Kabeya",
+        rating: "4,7",
+        reviews: 24,
+        specialty: "Colis et livraisons",
+        bio: "Profil de démonstration spécialisé dans les demandes de récupération et de dépôt. Les détails de la mission seront précisés avec le client.",
+        initials: "GK",
+        color: "from-amber-100 to-orange-200",
+        phone: ""
+      },
+      {
+        id: "PB-CR-003",
+        name: "David Ilunga",
+        rating: "4,9",
+        reviews: 41,
+        specialty: "Achats et démarches",
+        bio: "Profil de démonstration. Le client et le coursier devront confirmer les instructions, les frais et les éventuelles dépenses avant le départ.",
+        initials: "DI",
+        color: "from-sky-100 to-blue-200",
+        phone: ""
+      },
+      {
+        id: "PB-CR-004",
+        name: "Esther Nsimba",
+        rating: "4,6",
+        reviews: 18,
+        specialty: "Courses de proximité",
+        bio: "Profil de démonstration pour les petites courses et les demandes de proximité. Le prix final doit être accepté par les deux parties.",
+        initials: "EN",
+        color: "from-pink-100 to-rose-200",
+        phone: ""
+      }
+    ];
+
+    const STORAGE_COURSES = "pb_client_courses_v3";
+    const STORAGE_PROFILE = "pb_client_profile_v3";
+
+    let selectedCourierId = null;
+    let activeDetailId = null;
+    let toastTimeout = null;
+
+    const $ = id => document.getElementById(id);
+
+    function safeText(value) {
+      return String(value ?? "");
+    }
+
+    function escapeHTML(value) {
+      return safeText(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function readCourses() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_COURSES) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCourses(courses) {
+      try {
+        localStorage.setItem(STORAGE_COURSES, JSON.stringify(courses));
+        return true;
+      } catch {
+        notify("Impossible d'enregistrer les données dans ce navigateur.");
+        return false;
+      }
+    }
+
+    function getCourier(id) {
+      return couriers.find(courier => courier.id === id) || null;
+    }
+
+    function money(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return "Non précisé";
+      return amount.toLocaleString("fr-FR") + " CDF";
+    }
+
+    function dateLabel(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "Date inconnue";
+      return date.toLocaleString("fr-FR", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function notify(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.hidden = true; }, 3500);
+    }
+
+    // -----------------------------------------------
+    // NAVIGATION
+    // -----------------------------------------------
+
+    function showTab(name) {
+      const tabs = ["accueil", "coursier", "historique", "profil"];
+      tabs.forEach(tab => {
+        const section = $("tab-" + tab);
+        if (section) section.hidden = tab !== name;
+      });
+
+      document.querySelectorAll("[data-tab]").forEach(button => {
+        button.classList.toggle("nav-active", button.dataset.tab === name);
+      });
+
+      if (name === "historique") renderHistory();
+      if (name === "accueil") updateStats();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // -----------------------------------------------
+    // LISTE DES COURSIERS
+    // -----------------------------------------------
+
+    function renderCouriers() {
+      $("courierGrid").innerHTML = couriers.map(courier => `
+        <article class="bg-white border rounded-2xl overflow-hidden hover:shadow-md transition">
+          <div class="p-5">
+            <div class="flex items-start gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${courier.color}
+                          flex items-center justify-center text-xl font-extrabold text-darkgreen shrink-0">
+                ${escapeHTML(courier.initials)}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="font-extrabold text-lg">${escapeHTML(courier.name)}</h3>
+                <p class="text-xs text-gray-500 mt-1">Code : ${escapeHTML(courier.id)}</p>
+                <p class="text-sm mt-2"><span class="text-amber-500">★</span>
+                  <strong>${escapeHTML(courier.rating)}/5</strong>
+                  <span class="text-gray-400">(${courier.reviews} avis fictifs)</span>
+                </p>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600 mt-4">${escapeHTML(courier.specialty)}</p>
+            <div class="mt-5 flex gap-2">
+              <button class="btn-secondary flex-1 text-sm"
+                onclick="viewCourier('${escapeHTML(courier.id)}')">Voir le profil</button>
+              <button class="btn-primary flex-1 text-sm"
+                onclick="openCourseForm('${escapeHTML(courier.id)}')">Demander</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // -----------------------------------------------
+    // PROFIL DÉTAILLÉ DU COURSIER
+    // -----------------------------------------------
+
+    function viewCourier(id) {
+      const courier = getCourier(id);
+      if (!courier) {
+        notify("Coursier introuvable.");
+        return;
+      }
+
+      selectedCourierId = courier.id;
+
+      $("courierProfileContent").innerHTML = `
+        <article class="bg-white border rounded-3xl overflow-hidden shadow-sm">
+          <div class="h-28 bg-darkgreen"></div>
+          <div class="p-5 sm:p-8">
+            <div class="-mt-14 flex flex-col sm:flex-row sm:items-end gap-4">
+              <div class="w-24 h-24 rounded-2xl border-4 border-white bg-gradient-to-br ${courier.color}
+                          flex items-center justify-center text-3xl font-extrabold text-darkgreen">
+                ${escapeHTML(courier.initials)}
+              </div>
+              <div class="flex-1">
+                <p class="text-xs uppercase tracking-wider text-gray-500 font-bold">Profil du coursier</p>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">${escapeHTML(courier.name)}</h2>
+                <p class="text-gray-500 text-sm mt-1">Code coursier :
+                  <strong class="text-brand">${escapeHTML(courier.id)}</strong>
+                </p>
+              </div>
+              <span class="bg-pale text-brand rounded-full px-3 py-2 text-xs font-bold">
+                Profil de démonstration
+              </span>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-3 mt-7">
+              <div class="bg-gray-50 rounded-2xl p-4">
+                <p class="text-sm text-gray-500">Évaluation</p>
+                <p class="text-xl font-extrabold mt-1">
+                  <span class="text-amber-500">★</span> ${escapeHTML(courier.rating)}/5
+                </p>
+                <p class="text-xs text-gray-400 mt-1">Note fictive</p>
+              </div>
+              <div class="bg-gray-50 rounded-2xl p-4">
+                <p class="text-sm text-gray-500">Spécialité</p>
+                <p class="font-bold mt-1">${escapeHTML(courier.specialty)}</p>
+              </div>
+              <div class="bg-gray-50 rounded-2xl p-4">
+                <p class="text-sm text-gray-500">Téléphone / WhatsApp</p>
+                <p class="font-bold mt-1">Non affiché à cette étape</p>
+                <p class="text-xs text-gray-500 mt-1">Le numéro réel sera disponible selon les règles de la plateforme.</p>
+              </div>
+            </div>
+
+            <div class="mt-7 border-t pt-5">
+              <h3 class="font-bold text-lg">À propos</h3>
+              <p class="text-gray-600 leading-relaxed mt-2">${escapeHTML(courier.bio)}</p>
+            </div>
+
+            <div class="mt-7 bg-pale rounded-2xl p-4">
+              <h3 class="font-bold text-darkgreen">Avant de commencer</h3>
+              <p class="text-sm text-gray-700 mt-2">
+                Vous enverrez votre demande à ce coursier précis. Il pourra accepter vos frais
+                ou vous faire une contre-proposition. La course ne sera confirmée qu'après
+                votre accord explicite sur le montant final.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 mt-6">
+              <button onclick="openCourseForm('${escapeHTML(courier.id)}')" class="btn-primary flex-1">
+                Demander une course avec ce coursier →
+              </button>
+              <button onclick="showTab('accueil')" class="btn-secondary">Retour à la liste</button>
+            </div>
+          </div>
+        </article>
+      `;
+
+      showTab("coursier");
+    }
+
+    // -----------------------------------------------
+    // FORMULAIRE DE COURSE
+    // -----------------------------------------------
+
+    function openCourseForm(courierId) {
+      if (courierId) selectedCourierId = courierId;
+
+      const profile = readProfile();
+      $("courseClientName").value = profile.name || "";
+      $("courseWhatsapp").value = profile.phone || "";
+
+      updateSelectedCourierBox();
+      $("courseForm").reset();
+
+      // reset() efface les champs : remettre les coordonnées après reset
+      $("courseClientName").value = profile.name || "";
+      $("courseWhatsapp").value = profile.phone || "";
+      updateSelectedCourierBox();
+      togglePurchaseFields();
+
+      $("courseModal").hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCourseForm() {
+      $("courseModal").hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    function updateSelectedCourierBox() {
+      const courier = getCourier(selectedCourierId);
+      $("selectedCourierBox").hidden = !courier;
+      $("chooseCourierInline").hidden = !!courier;
+
+      if (courier) {
+        $("selectedCourierName").textContent = courier.name;
+        $("selectedCourierCode").textContent = "Code : " + courier.id;
+      } else {
+        $("courseCourier").innerHTML =
+          '<option value="">Choisir un coursier</option>' +
+          couriers.map(c => `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)} — ${escapeHTML(c.id)}</option>`).join("");
+      }
+    }
+
+    function clearSelectedCourier() {
+      selectedCourierId = null;
+      updateSelectedCourierBox();
+    }
+
+    function togglePurchaseFields() {
+      const isPurchase = $("courseType").value === "achat";
+      $("purchaseFields").hidden = !isPurchase;
+      $("purchaseBudget").required = isPurchase;
+      $("purchasePayment").required = isPurchase;
+    }
+
+    $("courseType").addEventListener("change", togglePurchaseFields);
+
+    $("courseForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      let courierId = selectedCourierId;
+      if (!courierId) courierId = $("courseCourier").value;
+
+      const courier = getCourier(courierId);
+      if (!courier) {
+        notify("Veuillez choisir un coursier pour votre demande.");
+        return;
+      }
+
+      const type = $("courseType").value;
+      const budget = $("purchaseBudget").value;
+      const amount = Number($("courseAmount").value);
+
+      if (type === "achat" && (!budget || Number(budget) <= 0)) {
+        notify("Veuillez indiquer le budget estimé des achats.");
+        $("purchaseBudget").focus();
+        return;
+      }
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        notify("Veuillez saisir une proposition de frais valide.");
+        $("courseAmount").focus();
+        return;
+      }
+
+      const course = {
+        id: "PB-" + Date.now(),
+        courierId: courier.id,
+        courierName: courier.name,
+        courierCode: courier.id,
+        type,
+        description: $("courseDescription").value.trim(),
+        commune: $("courseCommune").value,
+        address: $("courseAddress").value.trim(),
+        destination: $("courseDestination").value.trim(),
+        purchaseBudget: type === "achat" ? Number(budget) : null,
+        purchasePayment: type === "achat" ? $("purchasePayment").value : null,
+        proposedAmount: amount,
+        counterAmount: null,
+        finalAmount: null,
+        clientName: $("courseClientName").value.trim(),
+        whatsapp: $("courseWhatsapp").value.trim(),
+        status: "pending",
+        createdAt: new Date().toISOString(),
+        history: [{
+          date: new Date().toISOString(),
+          text: "Demande créée. En attente de la réponse du coursier."
+        }]
+      };
+
+      const courses = readCourses();
+      courses.unshift(course);
+
+      if (!saveCourses(courses)) return;
+
+      closeCourseForm();
+      renderHistory();
+      updateStats();
+      showTab("historique");
+      notify("Demande enregistrée pour " + courier.name + " (démo).");
+    });
+
+    // -----------------------------------------------
+    // HISTORIQUE ET STATUTS
+    // -----------------------------------------------
+
+    const statusLabels = {
+      pending: "En attente du coursier",
+      counter: "Contre-proposition reçue",
+      agreed: "Frais acceptés — en attente de confirmation",
+      confirmed: "Course confirmée",
+      progress: "Course en cours",
+      completed: "Course terminée",
+      declined: "Demande refusée",
+      cancelled: "Demande annulée"
+    };
+
+    const statusClasses = {
+      pending: "bg-amber-50 text-amber-800",
+      counter: "bg-blue-50 text-blue-800",
+      agreed: "bg-indigo-50 text-indigo-800",
+      confirmed: "bg-green-50 text-green-800",
+      progress: "bg-sky-50 text-sky-800",
+      completed: "bg-gray-100 text-gray-700",
+      declined: "bg-red-50 text-red-800",
+      cancelled: "bg-gray-100 text-gray-500"
+    };
+
+    function statusBadge(status) {
+      const label = statusLabels[status] || "Statut inconnu";
+      const css = statusClasses[status] || "bg-gray-100 text-gray-700";
+      return `<span class="inline-flex rounded-full px-3 py-1 text-xs font-bold ${css}">${escapeHTML(label)}</span>`;
+    }
+
+    function renderHistory() {
+      const courses = readCourses();
+      $("emptyHistory").hidden = courses.length > 0;
+
+      $("historyList").innerHTML = courses.map(course => {
+        const canCancel = ["pending", "counter", "agreed"].includes(course.status);
+        const proposed = course.proposedAmount ? money(course.proposedAmount) : "Non précisé";
+        const counter = course.counterAmount ? money(course.counterAmount) : null;
+
+        let negotiation = "";
+        if (course.status === "counter") {
+          negotiation = `
+            <div class="mt-4 bg-blue-50 rounded-xl p-4">
+              <p class="font-bold text-blue-900">Le coursier propose ${escapeHTML(counter)}</p>
+              <p class="text-sm text-blue-800 mt-1">Acceptez ce montant ou refusez la proposition.</p>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button class="btn-primary text-sm" onclick="acceptCounter('${escapeHTML(course.id)}')">
+                  Accepter ${escapeHTML(counter)}
+                </button>
+                <button class="btn-secondary text-sm" onclick="declineCounter('${escapeHTML(course.id)}')">
+                  Refuser
+                </button>
+              </div>
+            </div>`;
+        } else if (course.status === "agreed") {
+          negotiation = `
+            <div class="mt-4 bg-indigo-50 rounded-xl p-4">
+              <p class="font-bold text-indigo-900">Vous avez accepté ${escapeHTML(money(course.finalAmount))}</p>
+              <p class="text-sm text-indigo-800 mt-1">
+                Dans cette démo, la confirmation par le coursier n'est pas connectée à un serveur.
+              </p>
+              <button class="btn-primary text-sm mt-3" onclick="confirmDemoCourse('${escapeHTML(course.id)}')">
+                Simuler la confirmation du coursier
+              </button>
+            </div>`;
+        } else if (course.status === "confirmed") {
+          negotiation = `
+            <div class="mt-4 bg-green-50 rounded-xl p-4">
+              <p class="font-bold text-green-900">Accord de démonstration</p>
+              <p class="text-sm text-green-800 mt-1">
+                Montant convenu : ${escapeHTML(money(course.finalAmount))}.
+                Le numéro WhatsApp réel n'est pas disponible dans cette version.
+              </p>
+              <button class="btn-secondary text-sm mt-3" onclick="markInProgress('${escapeHTML(course.id)}')">
+                Simuler le début de la course
+              </button>
+            </div>`;
+        } else if (course.status === "progress") {
+          negotiation = `
+            <div class="mt-4 bg-sky-50 rounded-xl p-4">
+              <p class="font-bold text-sky-900">Course en cours (démo)</p>
+              <button class="btn-primary text-sm mt-3" onclick="completeCourse('${escapeHTML(course.id)}')">
+                Simuler la fin de la course
+              </button>
+            </div>`;
+        }
+
+        return `
+          <article class="bg-white border rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div>
+                <p class="text-xs text-gray-400">${escapeHTML(course.id)} · ${escapeHTML(dateLabel(course.createdAt))}</p>
+                <h3 class="font-extrabold text-lg mt-2">${escapeHTML(typeLabel(course.type))}</h3>
+                <p class="text-sm text-gray-600 mt-1">
+                  Coursier : <strong>${escapeHTML(course.courierName)}</strong>
+                  <span class="text-gray-400">(${escapeHTML(course.courierCode)})</span>
+                </p>
+              </div>
+              <div>${statusBadge(course.status)}</div>
+            </div>
+
+            <p class="text-gray-700 mt-4 whitespace-pre-wrap">${escapeHTML(course.description)}</p>
+
+            <div class="grid sm:grid-cols-2 gap-3 mt-4">
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-500">Commune</p>
+                <p class="font-semibold mt-1">${escapeHTML(course.commune)}</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-500">Proposition initiale</p>
+                <p class="font-semibold mt-1">${escapeHTML(proposed)}</p>
+              </div>
+              ${course.type === "achat" ? `
+                <div class="bg-gray-50 rounded-xl p-3">
+                  <p class="text-xs text-gray-500">Budget d'achat</p>
+                  <p class="font-semibold mt-1">${escapeHTML(money(course.purchaseBudget))}</p>
+                </div>` : ""}
+              <div class="bg-gray-50 rounded-xl p-3">
+                <p class="text-xs text-gray-500">Adresse de départ</p>
+                <p class="font-semibold mt-1">${escapeHTML(course.address)}</p>
+              </div>
+            </div>
+
+            ${course.destination ? `<p class="text-sm text-gray-600 mt-3"><strong>Destination :</strong> ${escapeHTML(course.destination)}</p>` : ""}
+            ${course.status === "confirmed" || course.status === "progress" || course.status === "completed"
+              ? `<p class="text-sm text-gray-700 mt-3"><strong>Frais convenus :</strong> ${escapeHTML(money(course.finalAmount))}</p>` : ""}
+            ${negotiation}
+
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button class="btn-secondary text-sm" onclick="openDetail('${escapeHTML(course.id)}')">Voir les détails</button>
+              ${canCancel ? `<button class="btn-secondary text-sm text-red-700" onclick="cancelCourse('${escapeHTML(course.id)}')">Annuler la demande</button>` : ""}
+            </div>
+          </article>`;
+      }).join("");
+
+      updateStats();
+    }
+
+    function typeLabel(type) {
+      return ({
+        achat: "Achat pour le client",
+        colis: "Récupération ou dépôt de colis",
+        demarche: "Démarche",
+        autre: "Autre service"
+      })[type] || "Course";
+    }
+
+    function updateStats() {
+      const courses = readCourses();
+      $("statTotal").textContent = courses.length;
+      $("statPending").textContent = courses.filter(c => ["pending", "counter", "agreed"].includes(c.status)).length;
+      $("statConfirmed").textContent = courses.filter(c => ["confirmed", "progress", "completed"].includes(c.status)).length;
+    }
+
+    function updateCourse(id, updater, message) {
+      const courses = readCourses();
+      const index = courses.findIndex(course => course.id === id);
+      if (index < 0) {
+        notify("Demande introuvable.");
+        return;
+      }
+      updater(courses[index]);
+      if (!saveCourses(courses)) return;
+      renderHistory();
+      if (activeDetailId === id && !$("detailModal").hidden) openDetail(id);
+      if (message) notify(message);
+    }
+
+    // Actions de négociation et de suivi :
+    // ces actions sont simulées localement, pas envoyées au véritable coursier.
+
+    function acceptCounter(id) {
+      updateCourse(id, course => {
+        course.finalAmount = course.counterAmount;
+        course.status = "agreed";
+        course.history.push({ date: new Date().toISOString(), text: "Le client a accepté la contre-proposition dans la démo." });
+      }, "Contre-proposition acceptée dans la démo.");
+    }
+
+    function declineCounter(id) {
+      updateCourse(id, course => {
+        course.status = "declined";
+        course.history.push({ date: new Date().toISOString(), text: "Le client a refusé la contre-proposition." });
+      }, "Contre-proposition refusée.");
+    }
+
+    function confirmDemoCourse(id) {
+      updateCourse(id, course => {
+        if (course.status !== "agreed") return;
+        course.status = "confirmed";
+        course.history.push({ date: new Date().toISOString(), text: "Confirmation du coursier simulée localement." });
+      }, "Confirmation simulée. Aucun vrai coursier n'a été notifié.");
+    }
+
+    function markInProgress(id) {
+      updateCourse(id, course => {
+        if (course.status !== "confirmed") return;
+        course.status = "progress";
+        course.history.push({ date: new Date().toISOString(), text: "Début de course simulé localement." });
+      }, "Début de course simulé.");
+    }
+
+    function completeCourse(id) {
+      updateCourse(id, course => {
+        if (course.status !== "progress") return;
+        course.status = "completed";
+        course.history.push({ date: new Date().toISOString(), text: "Fin de course simulée localement." });
+      }, "Course marquée comme terminée dans la démo.");
+    }
+
+    function cancelCourse(id) {
+      if (!confirm("Voulez-vous vraiment annuler cette demande ?")) return;
+      updateCourse(id, course => {
+        if (!["pending", "counter", "agreed"].includes(course.status)) return;
+        course.status = "cancelled";
+        course.history.push({ date: new Date().toISOString(), text: "Demande annulée par le client." });
+      }, "Demande annulée.");
+    }
+
+    // -----------------------------------------------
+    // DÉTAILS DE LA DEMANDE
+    // -----------------------------------------------
+
+    function openDetail(id) {
+      const course = readCourses().find(c => c.id === id);
+      if (!course) {
+        notify("Demande introuvable.");
+        return;
+      }
+
+      activeDetailId = id;
+      $("detailReference").textContent = course.id;
+
+      const history = Array.isArray(course.history) ? course.history : [];
+
+      $("detailContent").innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="font-extrabold text-lg">${escapeHTML(typeLabel(course.type))}</h3>
+          ${statusBadge(course.status)}
+        </div>
+
+        <div class="bg-gray-50 rounded-xl p-4">
+          <p class="text-xs text-gray-500">Coursier destinataire</p>
+          <p class="font-bold mt-1">${escapeHTML(course.courierName)}</p>
+          <p class="text-sm text-gray-500">${escapeHTML(course.courierCode)}</p>
+        </div>
+
+        <div>
+          <p class="text-sm font-bold">Instructions</p>
+          <p class="text-gray-600 mt-1 whitespace-pre-wrap">${escapeHTML(course.description)}</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <p class="text-sm font-bold">Commune</p>
+            <p class="text-gray-600 mt-1">${escapeHTML(course.commune)}</p>
+          </div>
+          <div>
+            <p class="text-sm font-bold">Adresse de départ</p>
+            <p class="text-gray-600 mt-1">${escapeHTML(course.address)}</p>
+          </div>
+          <div>
+            <p class="text-sm font-bold">Destination</p>
+            <p class="text-gray-600 mt-1">${escapeHTML(course.destination || "Non précisée")}</p>
+          </div>
+          <div>
+            <p class="text-sm font-bold">Frais proposés</p>
+            <p class="text-gray-600 mt-1">${escapeHTML(money(course.proposedAmount))}</p>
+          </div>
+        </div>
+
+        ${course.type === "achat" ? `
+          <div class="bg-amber-50 rounded-xl p-4">
+            <p class="font-bold">Financement des achats</p>
+            <p class="text-sm mt-1">Budget estimé : ${escapeHTML(money(course.purchaseBudget))}</p>
+            <p class="text-sm mt-1">Modalité : ${escapeHTML(paymentLabel(course.purchasePayment))}</p>
+          </div>` : ""}
+
+        ${course.finalAmount ? `
+          <div class="bg-green-50 rounded-xl p-4">
+            <p class="font-bold text-green-900">Montant final convenu</p>
+            <p class="text-xl font-extrabold text-green-900 mt-1">${escapeHTML(money(course.finalAmount))}</p>
+          </div>` : ""}
+
+        <div>
+          <h4 class="font-bold mb-3">Historique de la demande</h4>
+          <div class="space-y-3">
+            ${history.map(item => `
+              <div class="border-l-2 border-green-200 pl-3">
+                <p class="text-sm">${escapeHTML(item.text)}</p>
+                <p class="text-xs text-gray-400 mt-1">${escapeHTML(dateLabel(item.date))}</p>
+              </div>`).join("")}
+          </div>
+        </div>
+
+        <div class="bg-gray-50 rounded-xl p-4 text-sm text-gray-600">
+          Le contact réel du coursier ne peut être affiché que si le système connecté a confirmé les conditions prévues. Cette maquette ne contient aucun numéro réel.
+        </div>
+
+        <button onclick="closeDetail()" class="btn-primary w-full">Fermer</button>
+      `;
+
+      $("detailModal").hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDetail() {
+      $("detailModal").hidden = true;
+      document.body.style.overflow = "";
+      activeDetailId = null;
+    }
+
+    function paymentLabel(value) {
+      return ({
+        mobile: "Mobile Money, selon les modalités convenues",
+        especes: "Remise en espèces au coursier",
+        accord: "Modalités à convenir avec le coursier"
+      })[value] || "Non précisé";
+    }
+
+    function showDemoNotice() {
+      alert(
+        "La négociation se déroulera ainsi :\n\n" +
+        "1. Le client propose les frais de course.\n" +
+        "2. Le coursier accepte ou fait une contre-proposition.\n" +
+        "3. Le client accepte ou refuse.\n" +
+        "4. La course n'est confirmée que lorsque les deux parties sont d'accord.\n\n" +
+        "Dans cette version, les réponses du coursier sont simulées. Elles ne sont pas envoyées sur Internet."
+      );
+    }
+
+    // -----------------------------------------------
+    // PROFIL CLIENT
+    // -----------------------------------------------
+
+    function readProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_PROFILE) || "{}") || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function initialsFromName(name) {
+      const parts = safeText(name).trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "CL";
+      return parts.slice(0, 2).map(part => part[0].toUpperCase()).join("");
+    }
+
+    function refreshClientHeader() {
+      const profile = readProfile();
+      const name = profile.name || "Mon compte";
+      const initials = initialsFromName(profile.name || "");
+
+      $("headerClientName").textContent = name;
+      $("headerInitials").textContent = initials;
+      $("mobileInitials").textContent = initials;
+
+      $("clientName").value = profile.name || "";
+      $("clientPhone").value = profile.phone || "";
+      $("clientEmail").value = profile.email || "";
+      $("clientAddress").value = profile.address || "";
+    }
+
+    $("profileForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const profile = {
+        name: $("clientName").value.trim(),
+        phone: $("clientPhone").value.trim(),
+        email: $("clientEmail").value.trim(),
+        address: $("clientAddress").value.trim()
+      };
+
+      try {
+        localStorage.setItem(STORAGE_PROFILE, JSON.stringify(profile));
+      } catch {
+        notify("Impossible d'enregistrer le profil dans ce navigateur.");
+        return;
+      }
+
+      refreshClientHeader();
+      notify("Profil enregistré dans ce navigateur.");
+    });
+
+    // -----------------------------------------------
+    // FERMETURE DES MODALES
+    // -----------------------------------------------
+
+    $("courseModal").addEventListener("click", function(event) {
+      if (event.target === this) closeCourseForm();
+    });
+
+    $("detailModal").addEventListener("click", function(event) {
+      if (event.target === this) closeDetail();
+    });
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        if (!$("courseModal").hidden) closeCourseForm();
+        if (!$("detailModal").hidden) closeDetail();
+      }
+    });
+
+    // -----------------------------------------------
+    // INITIALISATION
+    // -----------------------------------------------
+
+    renderCouriers();
+    refreshClientHeader();
+    renderHistory();
+    updateStats();
+    togglePurchaseFields();
+    showTab("accueil");
+  </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petit Bitina — Vos courses, notre mission</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: "#15803D",
+            "brand-dark": "#166534",
+            "brand-light": "#F0FDF4"
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-white text-gray-900 antialiased">
+
+  <!-- HEADER -->
+  <header class="border-b border-gray-100">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-12">
+
+      <!-- LOGO -->
+      <a href="#" class="flex items-center gap-2">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white font-bold text-xl">
+          P
+        </div>
+        <span class="text-xl font-bold tracking-tight">
+          Petit <span class="text-brand">Bitina</span>
+        </span>
+      </a>
+
+      <!-- NAVIGATION -->
+      <div class="hidden items-center gap-8 md:flex">
+        <a href="#accueil" class="text-sm font-medium text-brand">
+          Accueil
+        </a>
+        <a href="#apropos" class="text-sm text-gray-600 hover:text-brand">
+          À propos
+        </a>
+      </div>
+
+      <!-- CONNEXION -->
+      <a href="connextion.html"
+         class="rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-dark">
+        Se connecter
+      </a>
+
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- HERO SECTION -->
+    <section id="accueil" class="bg-brand-light">
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 lg:px-12 lg:py-28">
+
+        <!-- TEXTE -->
+        <div>
+          <span class="mb-6 inline-block rounded-full bg-white px-4 py-2 text-sm font-medium text-brand">
+            Vos courses, en toute simplicité
+          </span>
+
+          <h1 class="max-w-xl text-4xl font-extrabold leading-tight tracking-tight md:text-5xl lg:text-6xl">
+            Vos courses.
+            <span class="text-brand">Nos coursiers.</span>
+            Votre tranquillité.
+          </h1>
+
+          <p class="mt-6 max-w-lg text-base leading-8 text-gray-600 md:text-lg">
+            Avec Petit Bitina, confiez vos courses et vos commissions
+            à des coursiers prêts à vous accompagner. Choisissez
+            quand et où vous avez besoin de nous, et on s'occupe du reste.
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-4">
+            <a href="#services"
+               class="rounded-lg bg-brand px-6 py-4 font-semibold text-white hover:bg-brand-dark">
+              Découvrir nos services →
+            </a>
+
+            <a href="#apropos"
+               class="rounded-lg border border-gray-300 bg-white px-6 py-4 font-semibold text-gray-800 hover:border-brand">
+              Qui sommes-nous ?
+            </a>
+          </div>
+
+          <p class="mt-6 text-sm text-gray-500">
+            Simple, pratique et pensé pour votre quotidien.
+          </p>
+        </div>
+
+        <!-- VISUEL TEMPORAIRE POUR LE DESIGNER -->
+        <div class="flex min-h-80 items-center justify-center rounded-3xl bg-white p-8 shadow-sm md:min-h-96">
+          <div class="max-w-sm text-center">
+            <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-brand-light text-5xl">
+              🛵
+            </div>
+
+            <h2 class="mt-6 text-2xl font-bold">
+              Votre coursier est en route !
+            </h2>
+
+            <p class="mt-3 leading-7 text-gray-500">
+              Un besoin, une course, une commission ?
+              Petit Bitina vous aide à gagner du temps.
+            </p>
+
+            <div class="mx-auto mt-6 max-w-xs rounded-xl bg-brand-light p-4 text-sm font-medium text-brand">
+              Vous demandez. Nous nous occupons du reste.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="apropos" class="px-6 py-20 lg:px-12 lg:py-24">
+      <div class="mx-auto max-w-4xl text-center">
+
+        <span class="text-sm font-bold uppercase tracking-widest text-brand">
+          À propos de nous
+        </span>
+
+        <h2 class="mt-4 text-3xl font-bold tracking-tight md:text-4xl">
+          Le temps est précieux.
+          <br class="hidden sm:block" />
+          Laissez-nous vous aider.
+        </h2>
+
+        <p class="mx-auto mt-6 max-w-2xl text-base leading-8 text-gray-600">
+          Petit Bitina est une entreprise de services de courses et de
+          livraison qui facilite le quotidien des particuliers et des
+          professionnels. Grâce à nos coursiers, vous pouvez déléguer
+          vos commissions et consacrer votre temps à ce qui compte
+          vraiment pour vous.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- SERVICES / COMMENT ÇA MARCHE -->
+    <section id="services" class="bg-gray-50 px-6 py-20 lg:px-12">
+      <div class="mx-auto max-w-7xl">
+
+        <div class="text-center">
+          <span class="text-sm font-bold uppercase tracking-widest text-brand">
+            Comment ça marche ?
+          </span>
+
+          <h2 class="mt-4 text-3xl font-bold md:text-4xl">
+            Trois étapes, et c'est parti.
+          </h2>
+
+          <p class="mx-auto mt-4 max-w-xl leading-7 text-gray-600">
+            Un fonctionnement simple pour vous permettre de gagner
+            du temps chaque jour.
+          </p>
+        </div>
+
+        <div class="mt-12 grid gap-6 md:grid-cols-3">
+
+          <!-- ETAPE 1 -->
+          <article class="rounded-2xl border border-gray-100 bg-white p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-lg font-bold text-brand">
+              01
+            </div>
+
+            <h3 class="mt-5 text-xl font-bold">
+              Faites votre demande
+            </h3>
+
+            <p class="mt-3 leading-7 text-gray-600">
+              Expliquez-nous la course ou la commission que vous
+              souhaitez confier à notre équipe.
+            </p>
+          </article>
+
+          <!-- ETAPE 2 -->
+          <article class="rounded-2xl border border-gray-100 bg-white p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-lg font-bold text-brand">
+              02
+            </div>
+
+            <h3 class="mt-5 text-xl font-bold">
+              Nous mobilisons un coursier
+            </h3>
+
+            <p class="mt-3 leading-7 text-gray-600">
+              Nous organisons la prise en charge de votre demande
+              selon vos besoins et les disponibilités.
+            </p>
+          </article>
+
+          <!-- ETAPE 3 -->
+          <article class="rounded-2xl border border-gray-100 bg-white p-7">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-lg font-bold text-brand">
+              03
+            </div>
+
+            <h3 class="mt-5 text-xl font-bold">
+              Profitez de votre temps
+            </h3>
+
+            <p class="mt-3 leading-7 text-gray-600">
+              Votre coursier s'occupe de la mission convenue
+              pendant que vous vous concentrez sur vos priorités.
+            </p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="px-6 py-20 lg:px-12">
+      <div class="mx-auto max-w-5xl rounded-3xl bg-brand px-8 py-12 text-center text-white md:px-16 md:py-16">
+
+        <h2 class="text-3xl font-bold md:text-4xl">
+          Et si vous gagniez du temps ?
+        </h2>
+
+        <p class="mx-auto mt-5 max-w-2xl leading-7 text-green-50">
+          Confiez-nous vos courses et vos commissions.
+          Petit Bitina est là pour vous simplifier la vie.
+        </p>
+
+        <a href="connextion.html"
+           class="mt-8 inline-block rounded-lg bg-white px-6 py-4 font-semibold text-brand hover:bg-green-50">
+          Rejoindre Petit Bitina
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-gray-100 px-6 py-8 lg:px-12">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+
+      <a href="#" class="text-lg font-bold">
+        Petit <span class="text-brand">Bitina</span>
+      </a>
+
+      <p class="text-center text-sm text-gray-500">
+        © 2026 Petit Bitina. Tous droits réservés.
+      </p>
+
+      <a href="#apropos" class="text-sm text-gray-500 hover:text-brand">
+        À propos
+      </a>
+
+    </div>
+  </footer>
+
+</body>
+</html>
